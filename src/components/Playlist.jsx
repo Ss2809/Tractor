@@ -1,178 +1,100 @@
-import { Play, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Play, Search, X } from "lucide-react";
+import SmartImage from "./common/SmartImage";
 
-function Playlist({ songs, currentIndex, onSelect, onClose }) {
+function Playlist({ songs = [], currentIndex, onSelect, onClose }) {
+  const [query, setQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return songs
+      .map((song, idx) => ({ song, idx }))
+      .filter(({ song }) =>
+        q
+          ? song.title?.toLowerCase().includes(q) ||
+            song.channel?.toLowerCase().includes(q)
+          : true
+      );
+  }, [songs, query]);
+
   return (
-    <div
-      className="
-        w-[340px]
-        max-w-[calc(100vw-24px)]
-        overflow-hidden
-        rounded-2xl
-        border
-        border-white/10
-        bg-black/55
-        shadow-[0_20px_60px_rgba(0,0,0,0.45)]
-        backdrop-blur-2xl
-      "
-    >
-      {/* =========================
-          HEADER
-      ========================= */}
-
-      <div
-        className="
-          flex
-          items-center
-          justify-between
-          px-4
-          py-3.5
-        "
-      >
-        <div className="min-w-0">
-          <p className="text-[10px] font-extrabold tracking-[0.18em] text-white/55">
-            PLAYLIST
+    <div className="w-[340px] max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl border border-white/15 bg-[#0b0f1b]/95 shadow-[0_20px_60px_rgba(0,0,0,0.65)] backdrop-blur-2xl">
+      <div className="flex items-center justify-between px-4 py-3">
+        <div>
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/60">
+            QUEUE ({songs.length})
           </p>
         </div>
-
-        {/* Close */}
-
         <button
           type="button"
           onClick={onClose}
-          className="
-            flex
-            h-7
-            w-7
-            items-center
-            justify-center
-            rounded-full
-            text-white/40
-            transition
-            hover:bg-white/10
-            hover:text-white
-          "
+          aria-label="Close queue"
+          className="flex h-7 w-7 items-center justify-center rounded-full text-white/50 transition hover:bg-white/10 hover:text-white"
         >
           <X size={14} />
         </button>
       </div>
 
-      {/* =========================
-          SONG LIST
-      ========================= */}
+      <div className="px-3 pb-2">
+        <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1.5">
+          <Search size={13} className="text-white/40" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter queue..."
+            className="w-full bg-transparent text-xs text-white placeholder:text-white/35 focus:outline-none"
+          />
+        </div>
+      </div>
 
-      <div
-        className="
-          max-h-[330px]
-          overflow-y-auto
-          px-2
-          pb-2
-        "
-      >
-        {songs.map((song, index) => {
-          const active = index === currentIndex;
-
-          return (
-            <button
-              key={song.id}
-              type="button"
-              onClick={() => onSelect(index)}
-              className={`
-                group
-                flex
-                w-full
-                items-center
-                gap-3
-                rounded-xl
-                px-2.5
-                py-2
-                text-left
-                transition-all
-                duration-200
-
-                ${active ? "bg-white/10" : "hover:bg-white/[0.06]"}
-              `}
-            >
-              {/* Thumbnail */}
-
-              <div className="relative shrink-0">
-                <img
-                  src={song.thumbnail}
-                  alt={song.title}
-                  className={`
-                    h-10
-                    w-10
-                    rounded-lg
-                    object-cover
-                    transition
-                    ${active ? "ring-1 ring-white/30" : ""}
-                  `}
-                />
-
-                {/* Active overlay */}
-
-                {active && (
-                  <div
-                    className="
-                      absolute
-                      inset-0
-                      flex
-                      items-center
-                      justify-center
-                      rounded-lg
-                      bg-black/35
-                    "
-                  >
-                    <Play size={12} fill="white" className="text-white" />
-                  </div>
-                )}
-              </div>
-
-              {/* Song details */}
-
-              <div className="min-w-0 flex-1">
-                <p
-                  className={`
-                    truncate
-                    text-[11px]
-                    font-semibold
-                    leading-tight
-                    ${active ? "text-white" : "text-white/75"}
-                  `}
-                >
-                  {song.title}
-                </p>
-
-                <p
-                  className="
-                    mt-1
-                    truncate
-                    text-[8px]
-                    text-white/35
-                  "
-                >
-                  {song.channel}
-                </p>
-              </div>
-
-              {/* Active indicator */}
-
-              {active && (
-                <div
-                  className="
-                    mr-1
-                    flex
-                    items-center
-                    gap-[2px]
-                  "
-                >
-                  <span className="h-2 w-[2px] rounded-full bg-white/70" />
-                  <span className="h-3 w-[2px] rounded-full bg-white/70" />
-                  <span className="h-1.5 w-[2px] rounded-full bg-white/70" />
+      <div className="max-h-[min(300px,45dvh)] overflow-y-auto px-2 pb-2">
+        {filtered.length === 0 ? (
+          <p className="py-6 text-center text-xs text-white/45">No matching tracks</p>
+        ) : (
+          filtered.map(({ song, idx }) => {
+            const active = idx === currentIndex;
+            return (
+              <button
+                key={`${song.id}_${idx}`}
+                type="button"
+                onClick={() => onSelect(idx)}
+                className={`group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition ${
+                  active ? "bg-white/15" : "hover:bg-white/[0.06]"
+                }`}
+              >
+                <div className="relative shrink-0">
+                  <SmartImage
+                    src={song.thumbnail}
+                    fallbackSrc="/music-icon.png"
+                    alt={song.title}
+                    className={`h-10 w-10 rounded-lg object-cover ${
+                      active ? "ring-1 ring-white/40" : ""
+                    }`}
+                  />
+                  {active && (
+                    <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/40">
+                      <Play size={12} fill="white" className="text-white" />
+                    </div>
+                  )}
                 </div>
-              )}
-            </button>
-          );
-        })}
+
+                <div className="min-w-0 flex-1">
+                  <p
+                    className={`truncate text-xs font-semibold ${
+                      active ? "text-white" : "text-white/80"
+                    }`}
+                  >
+                    {song.title}
+                  </p>
+                  <p className="mt-0.5 truncate text-[10px] text-white/45">
+                    {song.channel}
+                  </p>
+                </div>
+              </button>
+            );
+          })
+        )}
       </div>
     </div>
   );

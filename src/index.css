@@ -1,24 +1,158 @@
 @import "tailwindcss";
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #070911;
+    color: #f8fafc;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+  }
+
+  button {
+    cursor: pointer;
+  }
 }
 
-html,
-body,
-#root {
-  min-height: 100%;
+/* Custom slim dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  background: #050712;
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Mode environment decorative animations */
+@keyframes bvFloatUp {
+  0% {
+    transform: translateY(0) scale(0.9);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-90vh) scale(1.12);
+    opacity: 0;
+  }
+}
+
+@keyframes bvRainFall {
+  0% {
+    transform: translateY(-15vh) translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(105vh) translateX(-18px);
+    opacity: 0;
+  }
+}
+
+@keyframes bvEqBar {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes bvBeamSweep {
+  0%,
+  100% {
+    transform: rotate(-14deg);
+    opacity: 0.28;
+  }
+  50% {
+    transform: rotate(14deg);
+    opacity: 0.5;
+  }
+}
+
+@keyframes bvTwinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.15);
+  }
+}
+
+.bv-float-up {
+  animation: bvFloatUp linear infinite;
+}
+
+.bv-rain-drop {
+  animation: bvRainFall linear infinite;
+}
+
+.bv-eq-bar {
+  transform-origin: bottom;
+  animation: bvEqBar ease-in-out infinite;
+}
+
+.bv-beam-sweep {
+  transform-origin: top center;
+  animation: bvBeamSweep 9s ease-in-out infinite;
+}
+
+.bv-twinkle {
+  animation: bvTwinkle 4s ease-in-out infinite;
+}
+
+.video-panel {
+  position: fixed;
+  z-index: 20;
+  width: min(360px, 92vw);
+  text-align: right;
   color: white;
 }
-
-button {
-  border: none;
-  cursor: pointer;
+.video-panel.world { top: 46%; left: 50%; transform: translate(-50%, -50%); }
+.video-panel.mini { right: 12px; bottom: 155px; z-index: 35; }
+.video-panel.compact { width: auto; }
+.video-frame { height: 204px; margin-top: 6px; border-radius: 14px; overflow: hidden; background: #090911; }
+.video-panel.compact .video-frame { display: none; }
+@media (max-height: 700px) {
+  .video-panel.world { top: 108px; transform: translateX(-50%); }
+}
+@media (max-height: 550px) {
+  .video-panel.world { top: 55px; max-height: calc(100dvh - 150px); overflow: auto; }
 }
