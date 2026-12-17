@@ -137,22 +137,3 @@
 .bv-twinkle {
   animation: bvTwinkle 4s ease-in-out infinite;
 }
-
-.video-panel {
-  position: fixed;
-  z-index: 20;
-  width: min(360px, 92vw);
-  text-align: right;
-  color: white;
-}
-.video-panel.world { top: 46%; left: 50%; transform: translate(-50%, -50%); }
-.video-panel.mini { right: 12px; bottom: 155px; z-index: 35; }
-.video-panel.compact { width: auto; }
-.video-frame { height: 204px; margin-top: 6px; border-radius: 14px; overflow: hidden; background: #090911; }
-.video-panel.compact .video-frame { display: none; }
-@media (max-height: 700px) {
-  .video-panel.world { top: 108px; transform: translateX(-50%); }
-}
-@media (max-height: 550px) {
-  .video-panel.world { top: 55px; max-height: calc(100dvh - 150px); overflow: auto; }
-}

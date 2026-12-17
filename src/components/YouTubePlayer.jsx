@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
 
 let api;
 function loadApi() {
@@ -25,15 +24,10 @@ function loadApi() {
 }
 
 export default function YouTubePlayer({ initialPlaylistId, videoId, onReady, onStateChange, onError, onBlocked }) {
-  const { pathname } = useLocation();
   const host = useRef(null);
   const callbacks = useRef({});
   const [attempt, retry] = useState(0);
   const [failed, setFailed] = useState(false);
-  const [collapsed, collapse] = useState(null);
-  const onMode = pathname.split("/").filter(Boolean).length === 2;
-  const compact = collapsed?.path === pathname ? collapsed.value : !onMode;
-
   useEffect(() => {
     callbacks.current = { onReady, onStateChange, onError, onBlocked, initialPlaylistId, videoId };
   });
@@ -54,7 +48,7 @@ export default function YouTubePlayer({ initialPlaylistId, videoId, onReady, onS
         width: "100%", height: "100%",
         ...(list ? {} : { videoId: id }),
         playerVars: {
-          autoplay: 0, controls: 1, rel: 0, playsinline: 1,
+          autoplay: 0, controls: 0, rel: 0, playsinline: 1,
           origin: window.location.origin,
           ...(list ? { listType: "playlist", list } : {}),
         },
@@ -69,7 +63,6 @@ export default function YouTubePlayer({ initialPlaylistId, videoId, onReady, onS
           onError(event) { if (!disposed) callbacks.current.onError(event); },
           onAutoplayBlocked() {
             if (!disposed) {
-              collapse(null);
               callbacks.current.onBlocked();
             }
           },
@@ -85,16 +78,12 @@ export default function YouTubePlayer({ initialPlaylistId, videoId, onReady, onS
   }, [attempt]);
 
   return (
-    <aside className={`video-panel ${onMode ? "world" : "mini"} ${compact && !failed ? "compact" : ""}`}>
-      <button className="rounded-full border border-white/20 bg-black/70 px-3 py-1 text-xs text-white"
-        onClick={() => collapse({ path: pathname, value: !compact })} hidden={failed}>
-        {compact ? "Show video" : "Hide video"}
-      </button>
-      <div ref={host} className="video-frame" hidden={failed} />
-      {failed && <div role="alert" className="rounded-xl bg-black/85 p-3 text-center text-sm text-white">
+    <>
+      <div ref={host} hidden aria-hidden="true" />
+      {failed && <div role="alert" className="fixed bottom-40 left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-xl bg-black/85 p-3 text-center text-sm text-white">
         YouTube unavailable. Check your connection.
         <button className="ml-2 underline" onClick={() => { setFailed(false); retry(n => n + 1); }}>Retry</button>
       </div>}
-    </aside>
+    </>
   );
 }
